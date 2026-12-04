@@ -12,6 +12,12 @@ Het scherm toont alleen wat helpt bij oriëntatie:
 
 De familie plaatst berichten zelf via een eenvoudig formulier op de telefoon.
 
+![Het scherm op een liggende tablet](afbeeldingen/scherm-liggend.png)
+
+<img src="afbeeldingen/scherm-staand.png" alt="Het scherm op een staande tablet" width="320">
+
+*Voorbeeld met een verzonnen bericht en een silhouet in plaats van een echte foto.*
+
 ## Ontwerpkeuzes
 
 Deze keuzes komen uit adviezen over hulpmiddelen bij dementie:
@@ -91,3 +97,7 @@ In `controle/` staan twee delen:
   bijvoorbeeld `signal-cli` zijn. Instellen doe je in `/etc/default/scherm-controle`.
 
 De controles veranderen zelf nooit iets.
+
+## Licentie
+
+MIT, zie [LICENSE](LICENSE). Vrij te gebruiken en aan te passen voor je eigen familielid.
