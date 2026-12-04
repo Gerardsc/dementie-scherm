@@ -1,0 +1,7 @@
+[Unit]
+Description=Wekelijkse veiligheidscontrole dementie-scherm, met melding
+Wants=network-online.target
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/scherm-controle

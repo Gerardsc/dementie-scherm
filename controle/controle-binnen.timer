@@ -1,0 +1,7 @@
+[Unit]
+Description=Zondag 13:45 - controle dementie-scherm van binnenuit
+[Timer]
+OnCalendar=Sun *-*-* 13:45:00 Europe/Amsterdam
+Persistent=true
+[Install]
+WantedBy=timers.target

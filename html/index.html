@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Voor Oma</title>
+<!--
+  Oriëntatiescherm voor iemand met dementie. Zie LEESMIJ.md.
+  - Groet bovenaan; daaronder links de tijd, rechts de dag met dagdeel en de datum.
+  - Alleen zwart op lichte achtergrond (geen kleuren), zeer grote letters, korte zinnen.
+  - Bericht: foto + naam van de schrijver (groot) + de tekst (max 120 tekens).
+  - Van 20:00 tot 10:00 geheel zwart (geen licht). Op /voorbeeld nooit zwart (voor de familie).
+  - Geen knoppen; ververst elke minuut, maar alleen als de server bereikbaar is.
+-->
+<style>
+  :root { --achter:#fbf8f2; --inkt:#000; --zacht:#333; --vak:#fff; --rand:#bbb; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; cursor:none; }
+  body {
+    background:var(--achter); color:var(--inkt);
+    font-family: Verdana, "DejaVu Sans", Arial, sans-serif;
+    display:flex; flex-direction:column; justify-content:center; gap:3vmin;
+    padding:3vmin 4vmin;
+  }
+  /* 20:00-10:00: geheel zwart, niets zichtbaar, geen overgang */
+  html:has(body.zwart), body.zwart { background:#000 !important; }
+  body.zwart > * { visibility:hidden; }
+
+  .groet { font-size:7.5vmin; font-weight:bold; margin:0; line-height:1.1; }
+  .boven { display:flex; align-items:center; gap:5vmin; }
+  .klok  { font-size:21vmin; font-weight:bold; line-height:.9; margin:0; flex:none;
+           font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .dag   { margin:0; }
+  .dag .weekdag { display:block; font-size:9vmin; font-weight:bold; line-height:1.05; }
+  .dag .datum   { display:block; font-size:5.2vmin; color:var(--zacht); margin-top:1.2vmin; }
+
+  .bericht { display:flex; gap:4vmin; align-items:center;
+             background:var(--vak); border:.5vmin solid var(--rand); border-radius:2.5vmin; padding:3vmin 4vmin; }
+  .bericht[hidden] { display:none; }
+  .wie   { flex:none; text-align:center; min-width:26vmin; max-width:40vmin; }
+  .foto  { width:24vmin; height:24vmin; border-radius:50%; object-fit:cover; display:block; margin:0 auto 1.2vmin;
+           border:.5vmin solid var(--rand); }
+  .foto[hidden] { display:none; }
+  .naam  { font-size:6.5vmin; font-weight:bold; margin:0; line-height:1.1; word-break:keep-all; overflow-wrap:normal; hyphens:none; }
+  .tekst { font-size:6vmin; line-height:1.3; margin:0; white-space:pre-line; overflow-wrap:break-word; }
+
+  /* staand scherm: tijd boven de dag */
+  @media (orientation: portrait) {
+    .boven { flex-direction:column; align-items:flex-start; gap:2vmin; }
+    .klok { font-size:26vmin; }
+    .bericht { flex-direction:column; align-items:flex-start; }
+    .wie { display:flex; align-items:center; gap:3vmin; min-width:0; max-width:none; text-align:left; }
+    .foto { margin:0; }
+  }
+  .voorbeeldlabel { position:fixed; right:1.5vmin; bottom:1vmin; font-size:2.2vmin; color:#777; margin:0; }
+</style>
+</head>
+<body>
+<script>
+  // /voorbeeld is nooit zwart (voor de familie); de echte pagina wel van 20:00 tot 10:00.
+  window.VOORBEELD = location.pathname.replace(/\/+$/, '') === '/voorbeeld';
+  window.ISNACHT = u => !window.VOORBEELD && (u >= 20 || u < 10);
+  // meteen zwart als het nacht is, vóór er iets getekend wordt (anders een witte flits bij elk herladen)
+  (function(){ const u = +new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',hour:'2-digit',hour12:false}).format(new Date()) % 24;
+    if (ISNACHT(u)) document.body.classList.add('zwart'); })();
+</script>
+  <p class="groet" id="groet">Hallo Oma</p>
+  <div class="boven">
+    <p class="klok" id="klok">--:--</p>
+    <p class="dag"><span class="weekdag" id="weekdag">&nbsp;</span><span class="datum" id="datum">&nbsp;</span></p>
+  </div>
+
+  <section class="bericht" id="bericht" hidden>
+    <div class="wie">
+      <img class="foto" id="foto" alt="" hidden>
+      <p class="naam" id="naam"></p>
+    </div>
+    <p class="tekst" id="tekst"></p>
+  </section>
+  <p class="voorbeeldlabel" id="voorbeeldlabel" hidden>Voorbeeld: zo ziet Oma haar scherm (van 20:00 tot 10:00 is het daar zwart)</p>
+
+<script>
+  const TZ = 'Europe/Amsterdam';
+
+  function nu() {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('nl-NL', {
+      timeZone:TZ, weekday:'long', day:'numeric', month:'long', year:'numeric',
+      hour:'2-digit', minute:'2-digit', hour12:false
+    }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return { uur:+p.hour % 24, min:p.minute, weekdag:p.weekday, dagnr:p.day, maand:p.month, jaar:p.year };
+  }
+
+  function dagdeel(u) {
+    if (u < 6)  return { groet:'Goedenacht', deel:'nacht' };
+    if (u < 12) return { groet:'Goedemorgen', deel:'ochtend' };
+    if (u < 18) return { groet:'Goedemiddag', deel:'middag' };
+    return { groet:'Goedenavond', deel:'avond' };
+  }
+
+  function seizoen(maandnaam) {
+    const m = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'].indexOf(maandnaam);
+    return ['winter','winter','lente','lente','lente','zomer','zomer','zomer','herfst','herfst','herfst','winter'][m] || '';
+  }
+
+  function klok() {
+    const t = nu(), d = dagdeel(t.uur), z = seizoen(t.maand);
+    document.getElementById('groet').textContent = d.groet + ' Oma';
+    document.getElementById('klok').textContent = String(t.uur).padStart(2,'0') + ':' + t.min;
+    document.getElementById('weekdag').textContent = t.weekdag + d.deel;           // "vrijdagmiddag"
+    document.getElementById('datum').textContent = t.dagnr + ' ' + t.maand + ' ' + t.jaar + (z ? ' · ' + z : '');
+    document.body.classList.toggle('zwart', ISNACHT(t.uur));
+  }
+
+  async function bericht() {
+    try {
+      const r = await fetch('/bericht.json?t=' + Date.now(), { cache:'no-store' });
+      if (!r.ok) return;
+      const b = await r.json();
+      const vak = document.getElementById('bericht'), foto = document.getElementById('foto');
+      if (!b || !b.tekst) { vak.hidden = true; return; }
+      document.getElementById('naam').textContent = b.auteur || '';
+      document.getElementById('tekst').textContent = b.tekst;
+      if (b.foto) { foto.src = '/' + String(b.foto).replace(/^\/+/, ''); foto.alt = b.auteur || ''; foto.hidden = false; }
+      else { foto.hidden = true; }
+      vak.hidden = false;
+    } catch (e) { /* storing: het laatste bericht blijft gewoon staan */ }
+  }
+
+  // Elke minuut verversen. Alleen echt herladen als de server bereikbaar is,
+  // anders zou Oma een foutmelding van de browser zien.
+  async function verversen() {
+    try {
+      const r = await fetch(location.pathname + '?check=' + Date.now(), { method:'HEAD', cache:'no-store' });
+      if (r.ok) { location.reload(); return; }
+    } catch (e) {}
+    bericht();
+  }
+
+  // Scherm niet laten uitgaan (waar de browser dat ondersteunt).
+  async function wakker() {
+    try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wakker(); });
+
+  if (VOORBEELD) { document.getElementById('voorbeeldlabel').hidden = false; document.documentElement.style.cursor = document.body.style.cursor = 'auto'; }
+  klok(); bericht(); if (!VOORBEELD) wakker();
+  setInterval(klok, 1000);
+  setInterval(verversen, 60000);
+</script>
+</body>
+</html>

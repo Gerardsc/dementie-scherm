@@ -1,0 +1,6 @@
+[Unit]
+Description=Wekelijkse controle dementie-scherm van binnenuit (rapport voor de controlemachine)
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/controle-binnen
+Nice=10

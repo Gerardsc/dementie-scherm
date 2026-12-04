@@ -1,0 +1,8 @@
+[Unit]
+Description=Oma-wachtrij: plaats het volgende bericht als het huidige een dag heeft gestaan
+[Service]
+Type=oneshot
+User=scherm
+Group=scherm
+ExecStart=/usr/bin/php /var/www/dementie-scherm/schrijf/wachtrij.php
+SyslogIdentifier=scherm-wachtrij
